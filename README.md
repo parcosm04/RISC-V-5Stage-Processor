@@ -1,208 +1,169 @@
-\# 32-bit Five-Stage Pipelined RISC-V Processor
+# ⚡ 32-bit RISC-V Processor
 
+### Five-Stage Pipelined Architecture | Verilog HDL | Xilinx Vivado
 
+A 32-bit pipelined RISC-V processor designed from RTL, featuring data forwarding, hazard detection, branch handling, and simulation-based verification.
 
-A 32-bit RISC-V processor designed using \*\*Verilog HDL\*\* and \*\*Xilinx Vivado\*\*, implementing a five-stage pipeline with forwarding, hazard detection, and control-flow handling.
+**Current focus:** Building a reliable processor baseline before implementing and measuring low-power optimizations.
 
+<p align="center">
 
+  <img src="https://img.shields.io/badge/HDL-Verilog-blue?style=for-the-badge" alt="Verilog"/>
+  <img src="https://img.shields.io/badge/Architecture-RISC--V-8A2BE2?style=for-the-badge" alt="RISC-V"/>
+  <img src="https://img.shields.io/badge/Pipeline-5--Stage-orange?style=for-the-badge" alt="Five-stage pipeline"/>
+  <img src="https://img.shields.io/badge/Tool-Xilinx%20Vivado-red?style=for-the-badge" alt="Xilinx Vivado"/>
 
-\## Overview
+</p>
 
+---
 
+## 🧠 Architecture
 
-This project focuses on designing, simulating, and analyzing a pipelined processor based on a subset of the RISC-V instruction set architecture (ISA). The current implementation serves as the baseline for future low-power optimization.
+The processor follows the classic five-stage pipeline.
 
+```mermaid
+flowchart LR
+    A["IF<br/>Instruction Fetch"] --> B["ID<br/>Instruction Decode"]
+    B --> C["EX<br/>Execute"]
+    C --> D["MEM<br/>Memory Access"]
+    D --> E["WB<br/>Write Back"]
+    E -. "Register update" .-> B
 
-
-\## Architecture
-
-
-
-The processor follows a five-stage pipeline:
-
-
-
-1\. \*\*IF — Instruction Fetch:\*\* Fetches instructions using the program counter.
-
-2\. \*\*ID — Instruction Decode:\*\* Decodes instructions and reads register operands.
-
-3\. \*\*EX — Execute:\*\* Performs ALU operations, address calculations, and branch comparisons.
-
-4\. \*\*MEM — Memory Access:\*\* Handles load and store operations.
-
-5\. \*\*WB — Write Back:\*\* Writes results to the register file.
-
-
-
-\## Features
-
-
-
-\- 32-bit datapath
-
-\- Five-stage pipelined architecture
-
-\- Verilog HDL implementation
-
-\- Data forwarding and hazard detection
-
-\- Load-use hazard handling
-
-\- Branch and jump control-flow support
-
-\- Register file and data memory
-
-\- Simulation-based functional verification
-
-\- Synthesis, timing, and resource-utilization analysis using Vivado
-
-
-
-\## Supported Instructions
-
-
-
-The current design targets the following instruction subset:
-
-
-
-| Category | Instructions |
-
-|---|---|
-
-| Arithmetic | `ADD`, `SUB`, `ADDI` |
-
-| Logical | `AND`, `OR`, `XOR`, `ANDI`, `ORI`, `XORI` |
-
-| Shift | `SLL`, `SRL` |
-
-| Memory | `LW`, `SW` |
-
-| Branch | `BEQ`, `BNE` |
-
-| Jump | `JAL`, `JALR` |
-
-
-
-\## Tools and Technologies
-
-
-
-\- Verilog HDL
-
-\- Xilinx Vivado
-
-\- Git and GitHub
-
-\- Simulation testbenches
-
-
-
-\## Verification
-
-
-
-The processor has been tested using a regression testbench covering arithmetic and logical operations, data forwarding, load-use hazards, memory operations, branches, and jumps.
-
-
-
-The current baseline regression has been reported as passing. Detailed test results and reproducible simulation instructions will be documented as the verification workflow is finalized.
-
-
-
-\## Implementation Analysis
-
-
-
-Vivado is used to synthesize and implement the design and inspect timing and resource utilization.
-
-
-
-Power estimates depend on the target device, constraints, and switching-activity assumptions. They should not be interpreted as measured silicon power consumption.
-
-
-
-\## Upcoming Work: Low-Power Optimization
-
-
-
-The next development phase will investigate:
-
-
-
-\- Pipeline register clock-enable optimization
-
-\- Reduction of unnecessary datapath switching
-
-\- Qualification of data-memory accesses
-
-\- Operand isolation where beneficial
-
-\- A defined sleep and wake-up mechanism
-
-\- Before-and-after power and energy comparisons
-
-
-
-These features are planned work and are not claimed as implemented in the current baseline.
-
-
-
-\## Repository Structure
-
-
-
-```text
-
-RISC-V-5Stage-Processor/
-
-├── RISC\_V\_5Stage\_Processor.xpr
-
-├── RISC\_V\_5Stage\_Processor.srcs/
-
-│   ├── sources\_1/
-
-│   ├── sim\_1/
-
-│   └── constrs\_1/
-
-├── timing\_summary.rpt
-
-├── drc\_report.rpt
-
-└── README.md
-
+    style A fill:#17365D,color:#FFFFFF,stroke:#5B9BD5
+    style B fill:#17365D,color:#FFFFFF,stroke:#5B9BD5
+    style C fill:#17365D,color:#FFFFFF,stroke:#5B9BD5
+    style D fill:#17365D,color:#FFFFFF,stroke:#5B9BD5
+    style E fill:#17365D,color:#FFFFFF,stroke:#5B9BD5
 ```
 
+| Stage | Responsibility |
+|:---:|---|
+| **IF** | Fetch instruction and calculate the next PC |
+| **ID** | Decode instruction, read registers, generate control signals |
+| **EX** | ALU operations, address calculation, branch decisions |
+| **MEM** | Perform load and store operations |
+| **WB** | Write results back to the register file |
 
+### ⚙️ Key Features
 
-\*The exact folder structure may vary with the Vivado project configuration.\*
+- 32-bit datapath and register architecture
+- Five-stage pipelined execution
+- Forwarding unit for data dependencies
+- Hazard detection and load-use stall handling
+- Pipeline flushes for control-flow changes
+- Branch and jump target handling
+- Instruction memory, data memory, and register file
+- Regression testing and Vivado implementation analysis
 
+---
 
+## 📋 Supported Instructions
 
-\## Future Improvements
+| Category | Instructions |
+|---|---|
+| Arithmetic | `ADD`, `SUB`, `ADDI` |
+| Logical | `AND`, `OR`, `XOR`, `ANDI`, `ORI`, `XORI` |
+| Shift | `SLL`, `SRL` |
+| Memory | `LW`, `SW` |
+| Branch | `BEQ`, `BNE` |
+| Jump | `JAL`, `JALR` |
 
+*The implementation targets this instruction subset; it is not a complete implementation of every RISC-V extension.*
 
+---
 
-\- Expand automated regression coverage
+## 🧪 Verification & Implementation
 
-\- Add architecture and datapath diagrams
+The baseline has been tested with a processor regression testbench covering instruction execution, forwarding, hazards, memory operations, branches, and jumps.
 
-\- Improve power estimation using realistic switching activity
+The regression was reported as passing.
 
-\- Develop and compare a low-power processor variant
+Vivado is used to synthesize and implement the design and examine:
 
-\- Document measured timing, utilization, and energy results
+- FPGA resource utilization
+- Static timing analysis
+- Design-rule checks
+- Estimated on-chip power
 
+**Note:** FPGA power estimates depend on the target device, constraints, and switching activity. They are estimates, not measurements of a fabricated processor.
 
+---
 
-\## Author
+## 🔋 Low-Power Development Roadmap
 
+The next phase is to investigate power reduction while preserving the existing instruction behavior.
 
+| Phase | Planned work |
+|---|---|
+| 01 | Establish a reproducible baseline for power and timing |
+| 02 | Optimize pipeline register enables and unnecessary state updates |
+| 03 | Reduce unnecessary datapath switching through operand isolation |
+| 04 | Qualify data-memory accesses |
+| 05 | Explore a defined sleep and wake-up mechanism |
+| 06 | Compare baseline and optimized designs for power, timing, and energy |
 
-\*\*Pankaj Pandit\*\*
+*These are planned optimizations, not claims about features already implemented.*
 
+---
 
+## 🛠️ Tools & Technologies
 
-This project is a continuing exploration of processor architecture, RTL design, verification, and low-power digital systems.
+- **HDL:** Verilog
+- **Processor architecture:** RISC-V, five-stage pipeline
+- **Design and implementation:** Xilinx Vivado
+- **Version control:** Git and GitHub
 
+---
+
+## 📁 Project Structure
+
+```text
+RISC-V-5Stage-Processor/
+├── RISC_V_5Stage_Processor.xpr
+├── RISC_V_5Stage_Processor.srcs/
+│   ├── sources_1/
+│   │   └── new/          # Verilog RTL modules
+│   ├── sim_1/            # Simulation testbench
+│   └── constrs_1/        # XDC constraints
+├── timing_summary.rpt
+├── drc_report.rpt
+└── README.md
+```
+
+*Generated Vivado files and folders may vary by project configuration.*
+
+---
+
+## 🚀 Getting Started
+
+1. Clone this repository:
+
+   ```bash
+   git clone https://github.com/parcosm04/RISC-V-5Stage-Processor.git
+   ```
+
+2. Open `RISC_V_5Stage_Processor.xpr` in Xilinx Vivado.
+
+3. Confirm the source files and simulation testbench are available.
+
+4. Run behavioral simulation before synthesis or implementation.
+
+5. Review timing and utilization reports for the selected FPGA target.
+
+---
+
+## 🎯 Project Objective
+
+The goal is to develop a verified pipelined processor and progressively explore low-power RTL techniques using measurable, reproducible comparisons.
+
+The emphasis is on **correctness first, optimization second, and evidence-based results throughout**.
+
+---
+
+### Author
+
+**Pankaj Pandit**
+
+*Digital Design · Computer Architecture · RISC-V · Low-Power Systems*
+
+[GitHub Repository](https://github.com/parcosm04/RISC-V-5Stage-Processor)
